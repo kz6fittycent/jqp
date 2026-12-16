@@ -1,0 +1,13 @@
+{
+  "system": "Sol",
+  "planets": [
+    {"name": "Mercury", "type": "rocky", "distance_au": 0.39, "moons": 0},
+    {"name": "Venus", "type": "rocky", "distance_au": 0.72, "moons": 0},
+    {"name": "Earth", "type": "rocky", "distance_au": 1.0, "moons": 1},
+    {"name": "Mars", "type": "rocky", "distance_au": 1.52, "moons": 2},
+    {"name": "Jupiter", "type": "gas giant", "distance_au": 5.2, "moons": 95},
+    {"name": "Saturn", "type": "gas giant", "distance_au": 9.54, "moons": 146},
+    {"name": "Uranus", "type": "ice giant", "distance_au": 19.19, "moons": 28},
+    {"name": "Neptune", "type": "ice giant", "distance_au": 30.07, "moons": 16}
+  ]
+}

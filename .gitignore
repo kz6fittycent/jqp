@@ -1,3 +1,5 @@
-jqp
-dist/
-debug.log
+*.snap
+parts/
+prime/
+stage/
+squashfs-root/

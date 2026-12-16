@@ -1,35 +1,41 @@
 name: jqp
 adopt-info: jqp
-summary: jqp is a TUI for exploring the jq command line utility
+title: jqp
+summary: A TUI playground for exploring jq
 description: |
   jqp is a terminal user interface (TUI) for exploring the jq command line utility.
 
-  You can use it to run jq queries interactively. If no query is provided, the interface will prompt
-  you for one.
-
-  The command accepts an optional query argument which will be executed against the input JSON or
-  newline-delimited JSON (NDJSON).
-  
-  You can provide the input JSON or NDJSON either through a file or via standard input (stdin).
+  Type a jq query and see the result next to the input as you go. If no query is
+  given, jqp prompts for one. The input can be JSON or newline-delimited JSON
+  (NDJSON), from a file or piped in on standard input.
 
   Usage:
     jqp [query] [flags]
 
   Flags:
-    --config string   path to config file (default is $HOME/.jqp.yaml)
+        --config string   path to config file (default is $HOME/.jqp.yaml)
     -f, --file string     path to the input JSON file
     -h, --help            help for jqp
+        --max-lines int   keep at most this many NDJSON lines from stdin (default 100000)
     -t, --theme string    jqp theme
     -v, --version         version for jqp
-    
+
+  Keys: enter submits the query, tab switches section, ctrl+y copies the query,
+  ctrl+t hides the input panel, ctrl+s saves the output.
+
+  This snap is packaged by kz6fittycent and is not affiliated with the jqp project.
 license: MIT
-issues: https://github.com/kz6fittycent/jqp
-contact: https://github.com/kz6fittycent/jqp
+website: https://github.com/noahgorstein/jqp
 source-code: https://github.com/noahgorstein/jqp
+issues: https://github.com/kz6fittycent/jqp/issues
+contact: https://github.com/kz6fittycent/jqp/issues
+donation:
+  - https://ko-fi.com/kz6fittycent
+  - https://www.patreon.com/kz6fittycent
 icon: snap/local/jqp.png
 
 base: core24
-grade: stable 
+grade: stable
 confinement: strict
 compression: lzo
 
@@ -40,16 +46,17 @@ platforms:
   arm64:
     build-on: [arm64]
     build-for: [arm64]
+  # armhf, ppc64el and s390x are cross-compiled on amd64 (see override-build).
   armhf:
-    build-on: [armhf]
+    build-on: [amd64]
     build-for: [armhf]
   ppc64el:
-    build-on: [ppc64el]
+    build-on: [amd64]
     build-for: [ppc64el]
   s390x:
-    build-on: [s390x]
+    build-on: [amd64]
     build-for: [s390x]
-    
+
 apps:
   jqp:
     command: bin/jqp
@@ -58,12 +65,25 @@ apps:
 
 parts:
   jqp:
-    source: https://github.com/noahgorstein/jqp
+    source: https://github.com/noahgorstein/jqp.git
     source-type: git
     plugin: go
     build-snaps:
       - go
-      
+
     override-pull: |
       craftctl default
-      craftctl set version="$(git describe --tags | sed 's/^v//' | cut -d "-" -f1)" 
+      # Build the newest upstream release (tags look like v0.9.0).
+      tag="$(git tag -l 'v[0-9]*' --sort=-v:refname | grep -v -i rc | head -n1)"
+      git checkout "$tag"
+      craftctl set version="${tag#v}"
+
+    # Pure Go, so every arch is a plain cross build. The Go plugin's
+    # "go install" refuses to cross-compile with GOBIN set, so build directly.
+    override-build: |
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        armhf)   export GOARCH=arm GOARM=7 ;;
+        ppc64el) export GOARCH=ppc64le ;;
+        *)       export GOARCH="$CRAFT_ARCH_BUILD_FOR" ;;
+      esac
+      CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$CRAFT_PART_INSTALL/bin/jqp" .
