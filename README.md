@@ -25,7 +25,7 @@ Keys: <kbd>enter</kbd> runs the query, <kbd>tab</kbd> switches section, <kbd>ctr
 
 ## Notes
 
-- Strict confinement: `jqp` can read files in your home folder (not hidden top-level folders) and anything piped into it. Saved output lands in the folder you started it from.
+- Strict confinement: `jqp` can read files in your home folder (not hidden top-level folders) and anything piped into it.
 - A rebuild runs every Monday, so new upstream releases show up within a week.
 
 ## Issues
